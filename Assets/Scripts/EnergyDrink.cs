@@ -1,35 +1,26 @@
 using UnityEngine;
 
-// ROL 4 - DEĞERİ ARTIRAN
-// Sahadaki su şişesi / enerji içeceği. Futbolcu alınca stamina artar.
-public class EnergyDrink : MonoBehaviour
+// ÇOCUK SINIF 2 - DEĞERİ ARTIRAN
+// EnergyDrink, PitchObject'ten türer. Veri sınıfı DrinkData'yı da kullanır.
+public class EnergyDrink : PitchObject
 {
     [SerializeField] private string drinkName = "Water";
-    [SerializeField] private int staminaGain = 25;
 
-    // Veri sınıfından bir obje
     private DrinkData data;
 
     void Start()
     {
-        // VERİ SINIFINDAN OBJE OLUŞTURMA (new)
-        // Inspector'daki değerleri constructor'a veriyoruz.
-        data = new DrinkData(drinkName, staminaGain);
+        // VERİ SINIFINDAN OBJE (new). amount ana sınıftan gelir.
+        data = new DrinkData(drinkName, amount);
+
+        // İçecek bir kere alınır: ana sınıfa "dokununca sil" diyoruz.
+        destroyOnTouch = true;
     }
 
-    // Collider'ın "Is Trigger" kutusu işaretli olmalı.
-    void OnTriggerEnter(Collider other)
+    protected override void Apply(PlayerController player)
     {
-        PlayerController player = other.GetComponent<PlayerController>();
-
-        if (player != null)
-        {
-            // Stamina property'sinin setter'ı çalışır -> maxStamina'yı geçemez.
-            player.Stamina += data.StaminaGain;
-            Debug.Log(data.Name + " alındı! +" + data.StaminaGain + " stamina");
-
-            // İçecek bir kere kullanılır, sonra sahneden silinir.
-            Destroy(gameObject);
-        }
+        base.Apply(player);                     // ana sınıfın davranışı
+        player.Stamina += data.StaminaGain;     // staminayı artır
+        Debug.Log(data.Name + " alındı! +" + data.StaminaGain + " stamina");
     }
 }
