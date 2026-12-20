@@ -1,9 +1,10 @@
 using UnityEngine;
 
-// ROL 1 - ANA KARAKTER
+// ANA KARAKTER
 // Oyuncunun klavyeyle (WASD / ok tuşları) kontrol ettiği futbolcu.
-// ROL 2 - KORUNAN DEĞER (Stamina) de bu sınıfın içinde.
-public class PlayerController : MonoBehaviour
+// İki korunan değeri var: Stamina ve Goals.
+// IMovable interface'ini kullanır: bu yüzden Move() metodu yazmak zorunda.
+public class PlayerController : MonoBehaviour, IMovable
 {
     // Inspector'dan ayarlanan değerler.
     // private oldukları için başka script'ler bunları doğrudan değiştiremez,
@@ -11,11 +12,13 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float moveSpeed = 5f;
     [SerializeField] private int maxStamina = 100;
     [SerializeField] private int startStamina = 100;
+    [SerializeField] private int goalsToWin = 3;
 
-    // Korunan değerin asıl saklandığı private alan (backing field).
+    // Korunan değerlerin asıl saklandığı private alanlar (backing field).
     private int stamina;
+    private int goals;
 
-    // KORUNAN DEĞER: Stamina property'si.
+    // KORUNAN DEĞER 1: Stamina
     // Setter'daki "guard" sayesinde stamina asla 0'ın altına düşmez,
     // asla maxStamina'nın üstüne çıkmaz.
     public int Stamina
@@ -45,30 +48,70 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    // HESAPLANAN PROPERTY (sadece get, set yok).
-    // Ayrı bir değişkende saklanmaz, her seferinde stamina'dan hesaplanır.
+    // KORUNAN DEĞER 2: Goals
+    // Gol sayısı asla 0'ın altına düşmez, asla goalsToWin'in üstüne çıkmaz.
+    public int Goals
+    {
+        get { return goals; }
+        set
+        {
+            if (value < 0)
+            {
+                goals = 0;                // alt sınır
+            }
+            else if (value > goalsToWin)
+            {
+                goals = goalsToWin;       // üst sınır
+            }
+            else
+            {
+                goals = value;
+            }
+
+            Debug.Log("Gol: " + goals + " / " + goalsToWin);
+
+            if (HasWon)
+            {
+                Debug.Log("Tebrikler, kazandın!");
+            }
+        }
+    }
+
+    // HESAPLANAN PROPERTY'LER (sadece get, set yok).
+    // Ayrı bir değişkende saklanmazlar, her seferinde hesaplanırlar.
     public bool IsTired
     {
         get { return stamina <= 0; }
     }
 
+    public bool HasWon
+    {
+        get { return goals >= goalsToWin; }
+    }
+
     // MonoBehaviour'da constructor kullanmıyoruz; başlangıç değerleri Start()'ta verilir.
     void Start()
     {
-        // Doğrudan "stamina = startStamina" yazmıyoruz,
-        // property üzerinden atıyoruz ki guard burada da çalışsın.
+        // Property üzerinden atıyoruz ki guard burada da çalışsın.
         Stamina = startStamina;
+        Goals = 0;
     }
 
     void Update()
     {
-        // Yorulduysa hareket edemez.
-        if (IsTired)
+        // Yorulduysa ya da kazandıysa artık hareket edemez.
+        if (IsTired || HasWon)
         {
             return;
         }
 
-        // Klavye girişi: A/D veya sol/sağ ok = Horizontal, W/S veya yukarı/aşağı ok = Vertical
+        Move();
+    }
+
+    // IMovable'dan gelen metot: klavyeyle hareket
+    public void Move()
+    {
+        // A/D veya sol/sağ ok = Horizontal, W/S veya yukarı/aşağı ok = Vertical
         float x = Input.GetAxis("Horizontal");
         float z = Input.GetAxis("Vertical");
 
