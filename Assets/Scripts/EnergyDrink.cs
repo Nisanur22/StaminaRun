@@ -19,8 +19,12 @@ public class EnergyDrink : PitchObject
 
     protected override void Apply(PlayerController player)
     {
-        base.Apply(player);                     // ana sınıfın davranışı
         player.Stamina += data.StaminaGain;     // staminayı artır
         Debug.Log(data.Name + " alındı! +" + data.StaminaGain + " stamina");
+    }
+
+    public override string GetDescription()
+    {
+        return base.GetDescription() + ": +" + amount + " stamina (" + drinkName + ")";
     }
 }
